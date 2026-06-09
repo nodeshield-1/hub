@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NodeShield Network</title>
+    <meta name="description" content="A network of independent publications. No noise. Just signal.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:wght@400;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:           #07090d;
+            --surface:      #0d1117;
+            --surface-hover:#111823;
+            --green:        #39ff9a;
+            --cyan:         #00c8ef;
+            --text:         #c4c9dc;
+            --muted:        #4e566e;
+            --border:       #1a2030;
+        }
+
+        html { font-size: 16px; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Crimson Pro', Georgia, serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── HERO ── */
+        .hero {
+            position: relative;
+            padding: 120px 24px 100px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        /* dot-grid atmosphere */
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, #1e2a3a 1px, transparent 1px);
+            background-size: 32px 32px;
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        /* vignette to pull focus inward */
+        .hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 70% 60% at 50% 50%, transparent 20%, var(--bg) 100%);
+            pointer-events: none;
+        }
+
+        .hero-inner {
+            position: relative;
+            z-index: 1;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .network-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--green);
+            display: block;
+            margin-bottom: 18px;
+            opacity: 0;
+            animation: fadeUp 0.5s ease forwards 0.2s;
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(56px, 9vw, 96px);
+            font-weight: 700;
+            color: #fff;
+            line-height: 1;
+            letter-spacing: -0.025em;
+            margin-bottom: 28px;
+            opacity: 0;
+            animation: fadeUp 0.5s ease forwards 0.4s;
+        }
+
+        .hero-title span { color: var(--green); }
+
+        .hero-tagline {
+            font-family: 'DM Mono', monospace;
+            font-size: 13px;
+            color: var(--muted);
+            min-height: 20px;
+            opacity: 0;
+            animation: fadeUp 0.5s ease forwards 0.7s;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 7px;
+            height: 13px;
+            background: var(--green);
+            margin-left: 1px;
+            vertical-align: middle;
+            animation: blink 1s step-end infinite;
+        }
+
+        /* ── NODES ── */
+        .nodes-section {
+            flex: 1;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 24px 100px;
+            width: 100%;
+        }
+
+        .section-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 28px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nodes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1px;
+            border: 1px solid var(--border);
+        }
+
+        /* cards share a border via the gap trick */
+        .node-card {
+            background: var(--surface);
+            padding: 36px 32px;
+            text-decoration: none;
+            display: block;
+            transition: background 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* top-edge glow on hover */
+        .node-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--green), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        a.node-card:hover { background: var(--surface-hover); }
+        a.node-card:hover::before { opacity: 1; }
+
+        .node-card.inactive {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .node-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 22px;
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .status-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .status-dot.live {
+            background: var(--green);
+            animation: pulse-dot 2.4s ease infinite;
+        }
+
+        .status-dot.soon { background: var(--muted); }
+
+        .status-text.live  { color: var(--green); }
+        .status-text.soon  { color: var(--muted); }
+
+        .node-url {
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            color: var(--cyan);
+            display: block;
+            margin-bottom: 14px;
+        }
+
+        .node-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+
+        .node-description {
+            font-size: 17px;
+            color: var(--text);
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        .node-arrow {
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            color: var(--green);
+            letter-spacing: 0.08em;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 22px 24px;
+        }
+
+        .footer-inner {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .footer-text {
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+        }
+
+        .footer-text a {
+            color: var(--muted);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-text a:hover { color: var(--green); }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0; }
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { box-shadow: 0 0 0 0   rgba(57,255,154,0.5); }
+            50%       { box-shadow: 0 0 0 4px rgba(57,255,154,0);   }
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 640px) {
+            .hero { padding: 80px 20px 60px; }
+            .nodes-grid { grid-template-columns: 1fr; }
+            .footer-inner { flex-direction: column; text-align: center; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HERO -->
+    <header class="hero">
+        <div class="hero-inner">
+            <span class="network-label">The Network</span>
+            <h1 class="hero-title">Node<span>Shield</span></h1>
+            <p class="hero-tagline" id="tagline"><span class="cursor"></span></p>
+        </div>
+    </header>
+
+    <!-- NODES GRID -->
+    <main class="nodes-section">
+        <p class="section-label">Network nodes &mdash; 1 live &middot; 2 initialising</p>
+
+        <div class="nodes-grid">
+
+            <!-- LIVE -->
+            <a href="https://cyber.nodeshield.net" class="node-card" target="_blank" rel="noopener">
+                <div class="node-status">
+                    <span class="status-dot live"></span>
+                    <span class="status-text live">Live</span>
+                </div>
+                <span class="node-url">cyber.nodeshield.net</span>
+                <h2 class="node-title">NodeShield Brief</h2>
+                <p class="node-description">Daily cybersecurity and technology intelligence. Five stories. Full depth. No filler.</p>
+                <span class="node-arrow">Read today's edition ↗</span>
+            </a>
+
+            <!-- INITIALISING -->
+            <div class="node-card inactive">
+                <div class="node-status">
+                    <span class="status-dot soon"></span>
+                    <span class="status-text soon">Initialising</span>
+                </div>
+                <span class="node-url">play.nodeshield.net</span>
+                <h2 class="node-title">NodeShield Play</h2>
+                <p class="node-description">Gaming and digital culture. The industry, the releases, the fallout.</p>
+                <span class="node-arrow">Coming soon</span>
+            </div>
+
+            <!-- UNKNOWN -->
+            <div class="node-card inactive">
+                <div class="node-status">
+                    <span class="status-dot soon"></span>
+                    <span class="status-text soon">Initialising</span>
+                </div>
+                <span class="node-url">??.nodeshield.net</span>
+                <h2 class="node-title">???</h2>
+                <p class="node-description">Another node is forming. Signal detected. Details to follow.</p>
+                <span class="node-arrow">Unknown</span>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-inner">
+            <span class="footer-text">© NodeShield Network &middot; 2025</span>
+            <span class="footer-text">
+                <a href="mailto:nodeshield@protonmail.ch">nodeshield@protonmail.ch</a>
+            </span>
+        </div>
+    </footer>
+
+    <script>
+        const tagline = document.getElementById('tagline');
+        const text    = 'Independent publications. No noise. Just signal.';
+        let i = 0;
+
+        setTimeout(() => {
+            const iv = setInterval(() => {
+                if (i < text.length) {
+                    tagline.innerHTML = text.slice(0, ++i) + '<span class="cursor"></span>';
+                } else {
+                    clearInterval(iv);
+                    // leave cursor blinking at end
+                }
+            }, 38);
+        }, 1000);
+    </script>
+</body>
+</html>
